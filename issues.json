@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "product": "apexcn-cli",
-  "updatedAt": "2026-12-18T00:39:02+08:00",
+  "updatedAt": "2026-12-18T00:46:18+08:00",
   "activeOnly": true,
   "issues": [],
   "enhancementRequests": [
     {
       "id": "ER-20261105-admin-operations-v2",
       "status": "in_progress",
-      "targetVersion": "1.3.0",
+      "targetVersion": "1.3.1",
       "title": "Expose compatible administrator operations v2",
       "currentBehavior": [
         "The production API advertises administrator operations v2, while the CLI exposes only the v1 aggregate and its keyword output.",
@@ -29,7 +29,8 @@
         "apexcn-cli",
         "apexcn-cli-test"
       ],
-      "promotionToActiveIssue": "only-after-fresh-independent-validator-finding"
+      "promotionToActiveIssue": "only-after-fresh-independent-validator-finding",
+      "originalTargetVersion": "1.3.0"
     },
     {
       "id": "ER-20261218-stats-tag-lang",
@@ -47,7 +48,8 @@
         "apexcn-cli",
         "apexcn-cli-test"
       ],
-      "promotionToActiveIssue": "only-after-fresh-independent-validator-finding"
+      "promotionToActiveIssue": "only-after-fresh-independent-validator-finding",
+      "targetVersion": "1.3.1"
     }
   ],
   "developmentExtensionProtocol": {
