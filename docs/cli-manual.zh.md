@@ -154,6 +154,8 @@ apexcn stats tag --from 2026-07-01 --top 20 --json
 
 `stats category` 返回每个板块的话题数、回复数和精选话题数。`stats topic` 返回全局或精确 tag 过滤的话题统计，并在未指定 `--tag` 时包含 `tagCounts`。`stats tag` 返回精确 tag 使用次数。
 
+使用 `apexcn stats tag --lang en --format text` 时，已批准且不同于原词的译名显示为 `Performance Tuning (性能优化)`。缺译或未批准时显示原词。中文可用 `--lang zh-cn`，省略参数保持原请求。JSON 保留服务端字段，`--tag` 仍用原标签。
+
 ## admin
 
 读取公开管理员列表：

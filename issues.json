@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "product": "apexcn-cli",
-  "updatedAt": "2026-11-19T21:22:46+08:00",
+  "updatedAt": "2026-12-18T00:39:02+08:00",
   "activeOnly": true,
   "issues": [],
   "enhancementRequests": [
@@ -24,6 +24,24 @@
       "serverAssignmentThreadId": "01a1ac75-211c-7152-b763-3ae977a7b84f",
       "baselineValidationThreadId": "01a1ac80-6c8c-7c63-a509-1a945449c8fa",
       "baselineValidationReport": "/Users/kwang/apexcn-cli-test/runs/preupgrade-1.2.2-20261106-ylCCz9/REPORT.md",
+      "executionOrder": [
+        "apexcn-forums-if-server-change-required",
+        "apexcn-cli",
+        "apexcn-cli-test"
+      ],
+      "promotionToActiveIssue": "only-after-fresh-independent-validator-finding"
+    },
+    {
+      "id": "ER-20261218-stats-tag-lang",
+      "status": "in_progress",
+      "title": "Support optional language selection for exact tag statistics (Orca 230)",
+      "currentBehavior": [
+        "Version 1.3.0 rejects --lang on stats tag."
+      ],
+      "requiredOutcomes": [
+        "Forward en and zh-cn, preserve default requests and JSON, and show distinct approved translations in English text only."
+      ],
+      "serverCapabilityAuditRequired": true,
       "executionOrder": [
         "apexcn-forums-if-server-change-required",
         "apexcn-cli",

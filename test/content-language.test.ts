@@ -31,6 +31,7 @@ test("language is scoped to supported content reads", () => {
   runWithCliRequestContext(undefined, () => {
     setCurrentContentLanguage("en");
     expect(contentLanguageQuery("/api/v1/search", undefined, { keyword: "APEX" })).toEqual({ keyword: "APEX", lang: "en" });
+    expect(contentLanguageQuery("/api/v1/tag-stats", "GET", { top: 5 })).toEqual({ lang: "en", top: 5 });
     expect(contentLanguageQuery("/api/v1/me", undefined)).toBeUndefined();
     expect(contentLanguageQuery("/api/v1/ask", "POST")).toBeUndefined();
     expect(contentLanguageQuery("/api/v1/topics/42", "DELETE")).toBeUndefined();

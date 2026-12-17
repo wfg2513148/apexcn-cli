@@ -152,6 +152,8 @@ apexcn stats tag --from 2026-07-01 --top 20 --json
 
 `stats category` returns topic, reply, and featured-topic counts per category. `stats topic` returns global or exact-tag-filtered topic counts, and includes `tagCounts` when `--tag` is not provided. `stats tag` returns exact tag usage counts.
 
+With `apexcn stats tag --lang en --format text`, distinct approved labels appear as `Performance Tuning (性能优化)`. Missing or unapproved labels fall back to the original tag. Use `--lang zh-cn` for Chinese or omit the option to keep the original request. JSON retains the server fields. Keep using the original tag for `--tag`.
+
 ## admin
 
 Read the public admin directory:

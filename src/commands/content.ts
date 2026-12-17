@@ -1378,11 +1378,13 @@ function formatTopicStatsText(data: unknown): string {
 
 function formatTagStatsText(data: unknown): string {
   const items = itemsFromData(data);
-  return items.map((item) => [
-    fieldText(item.tag),
-    fieldText(item.topicCount),
-    fieldText(item.matchMode)
-  ].join("\t")).join("\n");
+  const english = currentContentLanguage() === "en";
+  return items.map((item) => {
+    const tag = fieldText(item.tag);
+    const label = typeof item.label === "string" ? fieldText(item.label).trim() : "";
+    const translated = english && item.translationStatus === "APPROVED" && label && label !== tag;
+    return [translated ? `${label} (${tag})` : tag, fieldText(item.topicCount), fieldText(item.matchMode)].join("\t");
+  }).join("\n");
 }
 
 function formatAdminListText(data: unknown): string {
