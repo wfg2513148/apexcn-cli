@@ -5,12 +5,12 @@ import { currentContentLanguage } from "./request-context.js";
 export type ContentLanguage = "zh-cn" | "en";
 
 export const CONTENT_LANGUAGE_COMMANDS = new Set([
-  "category.list", "stats.category", "search", "topic.list", "topic.recent", "topic.view",
+  "category.list", "stats.category", "stats.tag", "search", "topic.list", "topic.recent", "topic.view",
   "me.dashboard", "me.search", "me.topics", "me.replies", "me.favorites", "me.subscriptions",
   "research", "rag.retrieve", "collection.build", "collection.favorites", "ask"
 ]);
 
-const CONTENT_LANGUAGE_PATH = /^\/api\/v1\/(?:categories|category-stats|search|topics(?:\/\d+(?:\/visual)?)?|me\/(?:topics|replies|favorites(?:\/export)?|subscriptions|search))$/;
+const CONTENT_LANGUAGE_PATH = /^\/api\/v1\/(?:categories|category-stats|tag-stats|search|topics(?:\/\d+(?:\/visual)?)?|me\/(?:topics|replies|favorites(?:\/export)?|subscriptions|search))$/;
 
 export function parseContentLanguage(value: string): ContentLanguage {
   if (value !== "zh-cn" && value !== "en") {

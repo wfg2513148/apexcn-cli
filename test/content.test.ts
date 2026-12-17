@@ -300,6 +300,50 @@ describe("content commands", () => {
     expect(fetchImpl).toHaveBeenCalledWith("https://oracleapex.cn/ords/test/api/v1/tag-stats?fromDate=2026-07-01&toDate=2026-07-05&top=20", expect.any(Object));
   });
 
+  test.each(["en", "zh-cn", undefined])("stats tag preserves exact statistics and filters with lang %s", async (lang) => {
+    const rows = [
+      { tag: "APEX Tips", topicCount: 278 },
+      { tag: "性能优化", topicCount: 22, label: "Performance Tuning", translationStatus: "APPROVED" },
+      { tag: "同名", topicCount: 5, label: "同名", translationStatus: "APPROVED" },
+      { tag: "待审", topicCount: 4, label: "Draft", translationStatus: "PENDING" },
+      { tag: "驳回", topicCount: 3, label: "Rejected", translationStatus: "REJECTED" },
+      { tag: "回退", topicCount: 2, label: "Fallback", translationStatus: "FALLBACK" }
+    ];
+    const data = {
+      items: rows.map(row => ({ ...row, matchMode: "exact" })),
+      tagItems: [{ key: "性能优化", label: "Performance Tuning", language: "en", translationStatus: "APPROVED" }]
+    };
+    for (const format of ["text", "json"]) {
+      const cli = await configuredProgram(async () => Response.json(data));
+      await cli.program.parseAsync(["node", "apexcn", "stats", "tag", ...(lang ? ["--lang", lang] : []),
+        "--from", "2026-07-01", "--to", "2026-07-05", "--limit", "10", "--format", format]);
+      expect(cli.fetch).toHaveBeenCalledWith(
+        `https://oracleapex.cn/ords/test/api/v1/tag-stats?${lang ? `lang=${lang}&` : ""}fromDate=2026-07-01&toDate=2026-07-05&limit=10`, expect.any(Object));
+      const output = cli.stdout.join("");
+      if (format === "json") expect(JSON.parse(output)).toEqual(data);
+      else expect(output).toBe(rows.map((row, index) =>
+        `${lang === "en" && index === 1 ? "Performance Tuning (性能优化)" : row.tag}\t${row.topicCount}\texact\n`).join(""));
+    }
+  });
+
+  test("stats tag rejects unsupported languages before requesting data", async () => {
+    const cli = await configuredProgram(async () => Response.json({}));
+    cli.program.commands.find(c => c.name() === "stats")!.commands.find(c => c.name() === "tag")!.exitOverride();
+    await expect(cli.program.parseAsync(["node", "apexcn", "stats", "tag", "--lang", "fr", "--json"]))
+      .rejects.toMatchObject({ exitCode: 1 });
+    expect(cli.fetch).not.toHaveBeenCalled();
+  });
+
+  test("English topic list filters by canonical tag and preserves the tags CSV", async () => {
+    const data = { items: [{ id: 42, tags: "APEX Tips, 性能优化" }] };
+    for (const tag of ["APEX Tips", "性能优化"]) {
+      const cli = await configuredProgram(async () => Response.json(data));
+      await cli.program.parseAsync(["node", "apexcn", "topic", "list", "--lang", "en", "--tag", tag, "--json"]);
+      expect(new URL(String(cli.fetch.mock.calls[0][0])).searchParams.get("tag")).toBe(tag);
+      expect(JSON.parse(cli.stdout.join("")).items).toEqual(data.items);
+    }
+  });
+
   test("admin list calls public admin directory endpoint", async () => {
     const { program, stdout, fetch } = await configuredProgram(async () =>
       Response.json({ kind: "admin-list", items: [{ id: 1, nickname: "Admin", roleName: "Administrator", roleLevel: 10, publicContacts: [{ type: "site", value: "https://example.com" }] }], requestId: "req-admin" })

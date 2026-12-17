@@ -42,7 +42,7 @@ async function fixture(emptyReads = false) {
 }
 
 test.each([
-  ["category", "list"], ["stats", "category"], ["search", "APEX"],
+  ["category", "list"], ["stats", "category"], ["stats", "tag"], ["search", "APEX"],
   ["topic", "list"], ["topic", "recent"], ["topic", "view", "42"],
   ["me", "topics"], ["me", "replies"], ["me", "favorites"], ["me", "subscriptions"],
   ["me", "dashboard"], ["me", "search", "APEX"],
@@ -128,9 +128,9 @@ test("English research without trusted sources gives an English explanation", as
 });
 
 
-test("all seventeen language commands and their topic alias have the documented option", async () => {
+test("all eighteen language commands and their topic alias have the documented option", async () => {
   const { run, calls } = await fixture(); const manifest = await run(["commands", "--json"]);
-  const ids = new Set(["category.list", "stats.category", "search", "topic.list", "topic.recent", "topic.view", "me.dashboard", "me.search", "me.topics", "me.replies", "me.favorites", "me.subscriptions", "research", "rag.retrieve", "collection.build", "collection.favorites", "ask"]);
+  const ids = new Set(["category.list", "stats.category", "stats.tag", "search", "topic.list", "topic.recent", "topic.view", "me.dashboard", "me.search", "me.topics", "me.replies", "me.favorites", "me.subscriptions", "research", "rag.retrieve", "collection.build", "collection.favorites", "ask"]);
   const actual = manifest.commands.filter((c: { options: string[] }) => c.options.some(o => o.startsWith("--lang"))).map((c: { id: string }) => c.id);
   expect(new Set(actual)).toEqual(ids);
   await run(["thread", "view", "42", "--lang", "en", "--json"]);
