@@ -107,6 +107,22 @@ function defaultInstallEnvironment(
 }
 
 describe("zero-argument one-click installers", () => {
+  posixTest.each(["missing", "false success"])("rejects a %s package download before reading checksums", (mode) => {
+    const root = mkdtempSync(join(tmpdir(), "apexcn-download-"));
+    try {
+      const env = installEnvironment(root, { archive: join(root, "missing.tgz"), checksums: join(root, "checksums.txt") });
+      if (mode === "false success") {
+        writeFileSync(join(root, "bin", "curl"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+      }
+      const result = spawnSync("bash", ["scripts/install-agent.sh"], { cwd: repoRoot, env, encoding: "utf8" });
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("Unable to download apexcn-cli.tgz.");
+      expect(existsSync(join(root, "install"))).toBe(false);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   posixTest.each([
     ["/absolute.marker", "0", "path"],
     ["../parent.marker", "0", "path"],
@@ -434,8 +450,8 @@ printf 'external launcher\\n'
       expect(result.status, result.stderr).toBe(0);
       expect(result.stdout).toContain("Verified package checksum");
       const cli = join(root, "install", "package");
-      expect(readFileSync(join(cli, ".apexcn-install-root"), "utf8").trim()).toBe(join(root, "install"));
-      expect(readFileSync(join(cli, ".apexcn-bin-dir"), "utf8").trim()).toBe(join(root, "bin"));
+      expect(realpathSync.native(readFileSync(join(cli, ".apexcn-install-root"), "utf8").trim())).toBe(realpathSync.native(join(root, "install")));
+      expect(realpathSync.native(readFileSync(join(cli, ".apexcn-bin-dir"), "utf8").trim())).toBe(realpathSync.native(join(root, "bin")));
       expect(execFileSync(process.execPath, [
         join(root, "install", "package", "dist", "index.js"),
         "--version"

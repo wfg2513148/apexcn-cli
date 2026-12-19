@@ -29,7 +29,9 @@ die() {
 }
 
 download() {
-  curl -fsSL --retry 5 --retry-delay 2 --connect-timeout 20 --max-time 300 "$1" -o "$2"
+  # macOS curl can report success after a failed file:// transfer with --retry.
+  curl -fsSL --retry 5 --retry-delay 2 --connect-timeout 20 --max-time 300 "$1" -o "$2" &&
+    [[ -s "$2" ]]
 }
 
 sha256() {
