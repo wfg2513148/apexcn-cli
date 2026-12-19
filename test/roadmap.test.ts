@@ -359,6 +359,7 @@ describe("independent validator project readiness", () => {
     try {
       const roadmap = loadJson("roadmap.json");
       const issues = loadJson("issues.json");
+      roadmap.testingBindings.builder.repository = repoRoot;
       roadmap.testingBindings.validator.project = target;
       roadmap.testingBindings.validator.projectStatus = "configured";
       issues.sourcePolicy.validatorProject = target;

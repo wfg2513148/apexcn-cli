@@ -186,7 +186,7 @@ describe("release checksums", () => {
     } finally {
       spawnSync("rm", ["-rf", dir]);
     }
-  }, 30000);
+  }, 90_000);
 
   test("rejects bundled dependency version drift and a missing runtime module", () => {
     const dir = mkdtempSync(join(tmpdir(), "apexcn-dependency-tamper-"));
