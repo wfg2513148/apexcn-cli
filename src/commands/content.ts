@@ -971,7 +971,7 @@ export function createAskCommand(options: ApiCommandOptions): Command {
         }
         const enriched = enrichAskReferences(data, apiQuestion);
         const sources = isRecord(enriched) ? sourcesFromData(enriched) : [];
-        printData(options, withReadProvenance(enriched, "ask-response", sources), outputFormat(commandOptions), formatAskText);
+        printData(options, withReadProvenance(enriched, "ask-response", sources, false, session.baseUrl), outputFormat(commandOptions), formatAskText);
       });
     });
 }
@@ -1743,16 +1743,6 @@ function appendTopicEvidence(
   }
 }
 
-function positiveId(value: unknown): number | undefined {
-  if (typeof value === "number" && Number.isInteger(value) && value > 0) {
-    return value;
-  }
-  if (typeof value === "string" && /^\d+$/.test(value)) {
-    return Number(value);
-  }
-  return undefined;
-}
-
 function searchOutput(data: unknown, originalKeyword: string, normalizedKeyword: string): unknown {
   if (!isRecord(data)) {
     return data;
@@ -2326,26 +2316,44 @@ function firstAbsoluteUrl(...values: unknown[]): string | undefined {
     .find((value) => /^https?:\/\//i.test(value));
 }
 
-function topicIdFromAskReference(source: Record<string, unknown>, preserveNumbers = false): unknown {
-  for (const key of ["topicId", "threadId"]) {
-    const direct = positiveId(source[key]);
-    if (direct !== undefined) {
-      return direct;
-    }
+// Read metadata only. Keep the server's original URL, checksum, language and fragment intact.
+function topicDigitsFromLink(value: string, baseUrl?: string): string | undefined {
+  let url: URL;
+  try {
+    url = new URL(value, baseUrl);
+    if (!/^https?:$/.test(url.protocol) || url.username || url.password) return undefined;
+    // Ask cards can mix publisher links with community links. Topic reads already provide the server's own URLs.
+    if (baseUrl && url.origin !== new URL(baseUrl).origin) return undefined;
+  } catch {
+    return undefined;
   }
-  for (const key of ["doc_id", "card_link", "threadUrl", "url", "originalUrl"]) {
+  const publicTopic = /^\/(?:ords\/[^/]+\/community\/)?t\/(\d+)\/?$/i.exec(url.pathname);
+  if (publicTopic) return publicTopic[1];
+  if (/^\/(?:ords\/)?f$/i.test(url.pathname)) {
+    const pages = url.searchParams.getAll("p");
+    if (pages.length !== 1) return undefined;
+    return /:P14_THREAD_ID:(\d+)(?=:|$)/i.exec(pages[0])?.[1];
+  }
+  if (!/^\/ords\/r\/[^/]+\/[^/]+\/(?:topic|thread-detail)\/?$/i.test(url.pathname)) return undefined;
+  const ids = [...url.searchParams].filter(([name]) => name.toLowerCase() === "p14_thread_id");
+  return ids.length === 1 ? ids[0][1] : undefined;
+}
+
+function topicIdFromAskReference(source: Record<string, unknown>, preserveNumbers: boolean, baseUrl?: string): unknown {
+  if (typeof source.doc_id === "number" && Number.isSafeInteger(source.doc_id) && source.doc_id > 0) {
+    return source.doc_id;
+  }
+  for (const key of ["doc_id", "threadUrl", "canonicalUrl", "visualUrl", "card_link", "replyUrl", "url"]) {
     const value = source[key];
-    if (typeof value !== "string") {
-      continue;
-    }
-    const match = /(?:P14_THREAD_ID:|\/t\/)(\d+)/.exec(value);
-    const rawId = match?.[1] ?? (/^\d+$/.test(value) ? value : undefined);
-    if (rawId) {
-      const normalized = rawId.replace(/^0+/, "");
-      if (normalized) return preserveNumbers ? parsePreciseJson(normalized) : Number(normalized);
-    }
+    if (typeof value !== "string" || value === source.originalUrl || value === source.source_url) continue;
+    const digits = key === "doc_id" && /^\d+$/.test(value) ? value : topicDigitsFromLink(value, baseUrl);
+    if (!digits || !/^\d+$/.test(digits)) continue;
+    const normalized = digits.replace(/^0+/, "");
+    if (!normalized) continue;
+    if (preserveNumbers) return parsePreciseJson(normalized);
+    return Number.isSafeInteger(Number(normalized)) ? Number(normalized) : normalized;
   }
-  return positiveId(source.id);
+  return undefined;
 }
 
 function topicIdFromSearchItem(item: Record<string, unknown>): number | undefined {
@@ -2381,14 +2389,15 @@ function withReadProvenance(
   data: unknown,
   kind: string,
   sourceRecords: Array<Record<string, unknown>> = [],
-  preserveNumbers = false
+  preserveNumbers = false,
+  baseUrl?: string
 ): unknown {
   if (!isRecord(data)) {
     return data;
   }
   const requestIds = readRequestIds(data);
   const sources = sourceRecords
-    .map((source) => readSourceSummary(source, preserveNumbers))
+    .map((source) => readSourceSummary(source, preserveNumbers, baseUrl))
     .filter((source) => Object.keys(source).length > 0);
   return {
     ...data,
@@ -2426,11 +2435,10 @@ function readRequestIds(value: unknown): string[] {
   return [...requestIds];
 }
 
-function readSourceSummary(source: Record<string, unknown>, preserveNumbers = false): Record<string, unknown> {
-  const topicId = topicIdFromAskReference(source, preserveNumbers);
+function readSourceSummary(source: Record<string, unknown>, preserveNumbers: boolean, baseUrl?: string): Record<string, unknown> {
   const url = source.canonicalUrl ?? source.threadUrl ?? source.url;
   return compactBody({
-    id: source.id ?? source.topicId ?? source.threadId ?? topicId,
+    id: source.id ?? source.topicId ?? source.threadId ?? topicIdFromAskReference(source, preserveNumbers, baseUrl),
     evidenceId: source.evidenceId,
     title: source.title ?? source.topicTitle ?? source.card_title,
     communityUrl: source.communityUrl,

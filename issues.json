@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "product": "apexcn-cli",
-  "updatedAt": "2026-12-18T00:46:18+08:00",
+  "updatedAt": "2026-12-29T08:16:03+00:00",
   "activeOnly": true,
   "issues": [],
   "enhancementRequests": [
     {
       "id": "ER-20261105-admin-operations-v2",
       "status": "in_progress",
-      "targetVersion": "1.3.1",
+      "targetVersion": "1.3.2",
       "title": "Expose compatible administrator operations v2",
       "currentBehavior": [
         "The production API advertises administrator operations v2, while the CLI exposes only the v1 aggregate and its keyword output.",
@@ -49,7 +49,31 @@
         "apexcn-cli-test"
       ],
       "promotionToActiveIssue": "only-after-fresh-independent-validator-finding",
-      "targetVersion": "1.3.1"
+      "targetVersion": "1.3.2",
+      "originalTargetVersion": "1.3.1"
+    },
+    {
+      "id": "ER-20261229-community-links",
+      "title": "Keep citations and agent instructions compatible with community 3.25",
+      "status": "in_progress",
+      "targetVersion": "1.3.2",
+      "currentBehavior": [
+        "A reference carrying only a signed topic page URL loses the topic ID in provenance.",
+        "The packaged skill and README describe obsolete board and translation behavior."
+      ],
+      "requiredOutcomes": [
+        "Preserve the server URL verbatim and resolve the topic ID for current and legacy links without inferring IDs from unrelated URLs.",
+        "Update board examples, current bilingual screenshots, tag statistics guidance and missing-edition instructions.",
+        "Evaluate explicit visit reporting, related articles and guide navigation against the ORDS contract.",
+        "Require independent candidate validation, including the isolated write and cleanup cases."
+      ],
+      "serverCapabilityAuditRequired": true,
+      "executionOrder": [
+        "apexcn-forums-if-server-change-required",
+        "apexcn-cli",
+        "apexcn-cli-test"
+      ],
+      "promotionToActiveIssue": "only-after-fresh-independent-validator-finding"
     }
   ],
   "developmentExtensionProtocol": {
@@ -79,7 +103,7 @@
       ]
     },
     "validator": {
-      "repository": "/Users/kwang/apexcn-cli-test",
+      "repository": "/Users/kwang/Documents/Codex/2026-10-04/apexcn-cli-test-r5",
       "taskVisibility": "user-visible-codex-desktop-task",
       "freshTaskRequired": true,
       "sessionCwdMustEqualRepository": true,
@@ -98,7 +122,7 @@
   },
   "sourcePolicy": {
     "allowedSource": "independent-validator-thread",
-    "validatorProject": "/Users/kwang/apexcn-cli-test",
+    "validatorProject": "/Users/kwang/Documents/Codex/2026-10-04/apexcn-cli-test-r5",
     "threadStrategy": "fresh-task-per-validation-round",
     "dynamicAssignmentRequired": true,
     "novicePersonaRequired": true,

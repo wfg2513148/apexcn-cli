@@ -18,10 +18,15 @@ supplement workspace was `/Users/kwang/Documents/Codex/2026-10-04/apexcn-cli-tes
 published historical contracts retain their original paths. A preceding preparation round was disqualified for reading materials
 outside its novice scope and provides no acceptance evidence.
 
-On 2026-10-14, that supplement directory was no longer available. Current routing
-now points to the registered `/Users/kwang/apexcn-cli-test` project, whose baseline,
+On 2026-10-14, that supplement directory was no longer available. Routing at the time
+pointed to the registered `/Users/kwang/apexcn-cli-test` project, whose baseline,
 scorer, harness and candidate-validation tools were checked before assignment.
 This changes the execution address, not historical results or acceptance scope.
+
+On 2026-12-29 the home-directory checkout was absent on this host. The
+owner designated the existing `apexcn-cli-test-r5` directory above. It contains
+the baseline, scorer and harness. Current bindings use that directory and each
+new round uses the frozen candidate's own public dataset and scorer.
 
 Before a real validation round:
 

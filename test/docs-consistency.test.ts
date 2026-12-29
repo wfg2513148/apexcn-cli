@@ -88,7 +88,7 @@ describe("documentation consistency", () => {
   ])("%s community onboarding uses real screenshot assets", (path, communityHeading, authHeading) => {
     const readme = read(path);
     const screenshots = [
-      "docs/assets/readme/apexcn-community-home.jpg",
+      path === "README.md" ? "docs/assets/readme/apexcn-community-home-en.jpg" : "docs/assets/readme/apexcn-community-home.jpg",
       "docs/assets/readme/apexcn-api-key-management.png"
     ];
 
@@ -99,6 +99,15 @@ describe("documentation consistency", () => {
       expect(readme).toContain(`](${screenshot})`);
       expect(existsSync(join(repoRoot, screenshot))).toBe(true);
       expect(readFileSync(join(repoRoot, screenshot)).byteLength).toBeGreaterThan(10_000);
+    }
+  });
+
+  test("READMEs and the agent skill agree on unavailable editions and tag language", () => {
+    for (const path of ["README.md", "README.zh-CN.md", "agent-skill/SKILL.md"]) {
+      const content = read(path);
+      expect(content).toContain("CONTENT_LANGUAGE_UNAVAILABLE");
+      expect(content).toContain("stats tag --lang en");
+      expect(content).not.toMatch(/original fallback for missing translations|original may be returned|缺少译文时可能返回原文/);
     }
   });
 

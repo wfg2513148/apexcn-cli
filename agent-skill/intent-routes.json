@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "release": "1.3.0",
+  "release": "1.3.2",
   "commandManifest": "apexcn commands --json",
   "policy": {
     "localTasksRequireAuthPreflight": false,
@@ -48,6 +48,26 @@
       "requiresPreview": false,
       "requiresConfirmation": false,
       "examples": ["APEX 调 ORDS 返回 401 应该怎么排查", "结合社区证据解释 Interactive Grid 保存失败"]
+    },
+    {
+      "id": "browse-community-board",
+      "category": "community-boards",
+      "network": "remote-read",
+      "commands": ["category list", "topic list"],
+      "preflightCommands": [],
+      "requiresPreview": false,
+      "requiresConfirmation": false,
+      "examples": ["查看 APEX 开发者指南板块的话题", "列出 AI 热点与洞察板块的文章"]
+    },
+    {
+      "id": "tag-statistics",
+      "category": "community-statistics",
+      "network": "remote-read",
+      "commands": ["stats tag"],
+      "preflightCommands": [],
+      "requiresPreview": false,
+      "requiresConfirmation": false,
+      "examples": ["用英文查看社区前 20 个标签的统计", "列出社区标签的使用次数"]
     },
     {
       "id": "search-community",

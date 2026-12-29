@@ -155,6 +155,10 @@ If the target, account, or state changes before confirmation, a new preview is r
 
 ## 11. Understand Returned Links
 
+Keep the URL as returned, including its `cs` checksum, `lang` parameter and any `#post_` reply anchor. Both public web links and signed API bookmarks are valid. Reading a topic, retrieving evidence and exporting content in the CLI do not report a visit. Opening the page in a browser can count as a visit.
+
+Open the topic link for related articles or the developer guide's chapter list. To browse a board in the CLI, use `category list` to find its current ID and pass it to `topic list --category-id`. Board results may have a different order from the chapter list.
+
 - **Community link** opens an existing topic, reply, or account page on APEX Chinese Community.
 - **Original link** appears for imported content and opens the external source.
 - **Protected page** may require you to sign in through the browser first.

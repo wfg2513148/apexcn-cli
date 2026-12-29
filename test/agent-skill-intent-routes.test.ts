@@ -43,12 +43,12 @@ async function publicCommands() {
   }>;
 }
 
-describe("v1.3.0 agent intent routes", () => {
+describe("agent intent routes", () => {
   test("is versioned and covers novice prompts across at least twelve categories", () => {
     const examples = catalog.routes.flatMap((route) => route.examples);
 
     expect(catalog.schemaVersion).toBe(1);
-    expect(catalog.release).toBe("1.3.0");
+    expect(catalog.release).toBe(JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8")).version);
     expect(new Set(catalog.routes.map((route) => route.id)).size).toBe(catalog.routes.length);
     expect(new Set(catalog.routes.map((route) => route.category)).size).toBeGreaterThanOrEqual(12);
     expect(examples.length).toBeGreaterThanOrEqual(25);
@@ -61,6 +61,14 @@ describe("v1.3.0 agent intent routes", () => {
     const referenced = catalog.routes.flatMap((route) => [...route.commands, ...route.preflightCommands]);
 
     expect(referenced.filter((path) => !commandPaths.has(path))).toEqual([]);
+  });
+
+  test("uses server board discovery and language-aware tag statistics without write preflights", () => {
+    for (const [id, commands] of [["browse-community-board", ["category list", "topic list"]], ["tag-statistics", ["stats tag"]]]) {
+      expect(catalog.routes).toContainEqual(expect.objectContaining({
+        id, commands, network: "remote-read", preflightCommands: [], requiresPreview: false, requiresConfirmation: false
+      }));
+    }
   });
 
   test("routes administrator operations monitoring through capability-aware readonly preflight", () => {

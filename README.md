@@ -8,13 +8,15 @@ Use the [APEX Chinese Community](https://oracleapex.cn/) through natural convers
 
 ## Meet the APEX Chinese Community
 
-The APEX Chinese Community at **oracleapex.cn** is a community resource for Oracle APEX developers. It brings together questions and answers, beginner tutorials, development techniques, practical experiences, and collected articles with links to their original sources.
+The APEX Chinese Community at **oracleapex.cn** has five boards. Start with **APEX Help** for troubleshooting, **APEX Knowledge Share** for examples, or **APEX Developer Guide** for the bilingual guide. **AI News & Insights** covers AI and developer tools. Use **Suggestions and Feedback** to discuss the community itself.
 
 You can browse and participate on the website, or use `apexcn-cli` to bring that material into your development workflow. Developers outside the Chinese-speaking community can search in English, request available English article editions, and ask an AI assistant to explain relevant discussions in their preferred language.
 
 The community and CLI are community projects, not official Oracle products. Content language varies: articles may have Chinese and English editions, while ordinary posts and replies retain the author's original text. See [language support](#chinese-and-english-content) before you start.
 
-![APEX Chinese Community home page and discussion categories](docs/assets/readme/apexcn-community-home.jpg)
+![APEX Chinese Community home page and discussion categories](docs/assets/readme/apexcn-community-home-en.jpg)
+
+Run `apexcn category list --lang en --json` for the boards available to your account. Use the returned ID with `topic list --category-id`. Open the returned community link unchanged to browse related articles or the guide chapter list on the website.
 
 ## Why use the CLI?
 
@@ -126,9 +128,10 @@ Tell your assistant “Use English editions where available and explain the resu
 
 - **Searches and questions infer language.** Input containing Han characters, without Japanese kana or Korean Hangul, selects Chinese; other input selects English. Explicit `--lang` overrides this rule.
 - **Reads without a query default to Chinese.** Add `--lang en` to category lists, recent topics, and topic-detail reads when you want English.
-- **Articles use stored server editions.** If a translation is unavailable, the original may be returned. A stored edition awaiting refresh can be marked `STALE`. Requesting English does not guarantee every result is English.
+- **Articles use stored server editions.** Lists exclude articles without the requested edition before pagination. Direct reads of those articles return `404 CONTENT_LANGUAGE_UNAVAILABLE`. A saved edition marked `STALE` remains readable.
 - **Ordinary posts and replies remain in their original language.** The CLI does not automatically translate them. Ask your local AI for a translation or summary while retaining the original link.
 - **The current question controls `ask`.** Previous conversation supplied through `--context` does not change the current question's inferred answer and reference language.
+- **Tag statistics** accept `apexcn stats tag --lang en --format text`. Approved translations appear with their original tags. Use the original tag with `--tag`.
 - **Pagination retains language and filters.** Reusing a cursor with another language returns `INVALID_CURSOR_LANGUAGE`. Saved collections retain their requested language when synced.
 
 ## Updates and troubleshooting

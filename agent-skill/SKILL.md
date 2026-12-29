@@ -89,6 +89,8 @@ For a human who explicitly chooses the simplest file-backed setup, `apexcn auth 
 - Use `apexcn collection verify --dir <dir> --json` before relying on a saved collection in an automated task.
 - Use `apexcn collection index --dir <dir> --json` after building a collection when the user wants offline local search.
 - Use `apexcn collection query --dir <dir> "<query>" --json` when answering from an existing offline collection without network access.
+- For a board by name, use `apexcn category list --lang <lang> --json` first and pass the current ID to `apexcn topic list --category-id <id> --lang <lang> --json`. Do not hard-code board IDs or use the retired board names. The website provides related reading and the developer guide chapter list. Open the returned topic link unchanged for those features. Do not claim board order is chapter order or recommendation rank.
+- For bilingual tag statistics, use `apexcn stats tag --lang en --json` or `--lang zh-cn`. Display an approved translation alongside its original tag. Pass the original tag to `--tag`, even when the label is translated.
 - Use `apexcn stats category --json`, `apexcn stats topic --json`, and `apexcn stats tag --json` when the user asks for aggregate community, category, topic, or tag counts. Add `--from/--to` and `--top` when the user asks for a date window or top tag/topic list.
 - Use `apexcn admin list --json` when the user asks who administers the community; only report public fields returned by the API.
 - Use `apexcn auth audit --json` and `apexcn me capabilities --require-capability admin-operations --json` before `apexcn admin operations` when an administrator asks about apexcn-cli usage, failures, or search keyword trends. Apply `--from` and `--to` together for a custom inclusive window of at most 90 days, plus exact `--user-id` and bounded `--limit` as requested. Treat results as cooperative server-received request attribution, not unforgeable process telemetry; never claim that local validation or pre-server network failures are included, and never infer ask question text from keyword aggregates.
@@ -120,6 +122,7 @@ For a human who explicitly chooses the simplest file-backed setup, `apexcn auth 
 - Do not rely on interactive prompts. Supply required non-interactive flags explicitly.
 - Before deleting a topic, run `apexcn topic view <thread_id> --json`, then preview with the exact `--confirm-title` and current `--if-version`.
 - Before deleting a reply, use `apexcn me replies --json` to confirm `replyId`, `topicId`, `version`, `canDelete`, and URL. Preview with the same reply id and `--if-version`; execute only the operation id returned by that preview.
+- Keep signed APEX topic links, public links and legacy links unchanged, including their language, checksum and reply fragment. Reading, searching and exporting do not submit a visit.
 - When reporting CLI/API-generated search results, topic summaries, or inspected content, use the returned `canonicalUrl`, `threadUrl`, or `url` as the community link; prefer `replyUrl` for a published reply. Never rebuild or edit these URLs.
 - When a CLI/API-generated result includes `originalUrl`, label `originalUrl` separately as the original source. Omit that label when the field is absent.
 - Do not open, validate, or score URLs embedded in user-authored prompts, drafts, topic bodies, or reply bodies. This exclusion does not apply to CLI/API-generated URL metadata fields.
@@ -144,6 +147,7 @@ apexcn stats category --json
 apexcn stats category --from 2026-07-01 --to 2026-07-05 --json
 apexcn stats topic --tag ORDS --from 2026-07-01 --top 10 --json
 apexcn stats tag --from 2026-07-01 --top 20 --json
+apexcn stats tag --lang en --top 20 --json
 apexcn admin list --json
 apexcn me stats --json
 apexcn me dashboard --page-size 5 --json
@@ -191,7 +195,7 @@ apexcn favorite remove 201480 --target reply --preview --json
 
 For natural user requests, select language from the user’s original message (Chinese for Chinese requests; English for every other language), and pass `--lang zh-cn|en` consistently to every content read, including list/recent/detail reads that have no query. Answer in that language and cite the full returned edition title with the server-returned URL unchanged. Do not let extracted technical keywords, historical context, browser language or local UI preferences change this selection.
 
-Content read commands accept `--lang zh-cn|en`. Search, ask, research, RAG retrieval, personal search and query-based collection builds infer the stored edition from the original input: Han characters without Japanese kana or Korean Hangul select Chinese; other input selects English. Explicit `--lang` overrides inference. Commands without a question or query retain the Chinese default. Retrieval keywords and previous conversation context do not override the question language. Articles use stored server editions, with original fallback for missing translations and STALE for saved editions awaiting refresh. The CLI does not translate user originals or replies. Replay the same language and filters with pagination cursors; a crossed-language cursor returns INVALID_CURSOR_LANGUAGE.
+Content read commands accept `--lang zh-cn|en`. Search, ask, research, RAG retrieval, personal search and query-based collection builds infer the stored edition from the original input: Han characters without Japanese kana or Korean Hangul select Chinese; other input selects English. Explicit `--lang` overrides inference. Commands without a question or query retain the Chinese default. Retrieval keywords and previous conversation context do not override the question language. Lists omit articles missing the requested edition before pagination. A direct read of such an article returns HTTP 404 `CONTENT_LANGUAGE_UNAVAILABLE`. Report the missing edition. Do not silently switch languages. A saved `STALE` edition remains readable while awaiting refresh. The CLI does not translate user originals or replies. Replay the same language and filters with pagination cursors; a crossed-language cursor returns INVALID_CURSOR_LANGUAGE.
 
 ```sh
 apexcn category list --lang en --json

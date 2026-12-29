@@ -2968,6 +2968,47 @@ describe("content commands", () => {
     expect(stdout.join("")).not.toContain("https://oracleapex.cn/t/23142");
   });
 
+  test.each([
+    ["card_link", "/ords/r/api/apexcn-forums/topic?p14_thread_id=23771&cs=signed&lang=zh-cn", 23771],
+    ["threadUrl", "/ords/r/dev/community/thread-detail?lang=en&P14_THREAD_ID=0042&cs=signed", 42],
+    ["replyUrl", "/ords/r/api/apexcn-forums/topic?cs=signed&p14_thread_id=42&lang=en#post_91", 42],
+    ["canonicalUrl", "/ords/r/api/apexcn-forums/topic?P14_THREAD_ID=9007199254740993", "9007199254740993"],
+    ["url", "/ords/api/community/t/42?lang=en#post_91", 42],
+    ["url", "/ords/f?p=100:14:::::P14_THREAD_ID:42&cs=signed", 42],
+    ["url", "/ords/r/api/apexcn-forums/topic?p14_thread_id=42&P14_THREAD_ID=43", undefined],
+    ["url", "/ords/r/api/apexcn-forums/topic?p14_thread_id=42x", undefined],
+    ["url", "/ords/r/api/apexcn-forums/topic?p14_thread_id=0", undefined],
+    ["url", "/ords/r/api/apexcn-forums/board?p14_thread_id=42", undefined],
+    ["url", "/ords/r/api/apexcn-forums/topic?redirect=/t/42#p14_thread_id=43", undefined]
+  ])("ask keeps %s unchanged and identifies only unambiguous topics in %s", async (key, path, id) => {
+    const link = "https://oracleapex.cn" + path;
+    const { program, stdout } = await configuredProgram(async () => Response.json({
+      data: { answer: "APEX", references: [{ card_title: "APEX", [key]: link }] }
+    }));
+    await program.parseAsync(["node", "apexcn", "ask", "APEX", "--json"]);
+    const output = JSON.parse(stdout.join(""));
+    expect(output.references[0].communityUrl).toBe(link);
+    expect(output.provenance.sources[0].communityUrl).toBe(link);
+    expect(output.provenance.sources[0].id).toBe(id);
+  });
+
+  test("ask takes server IDs before URL hints and ignores external source URLs", async () => {
+    const link = "https://oracleapex.cn/ords/r/api/apexcn-forums/topic?p14_thread_id=42&cs=signed";
+    const external = "https://example.org/ords/r/api/apexcn-forums/topic?p14_thread_id=88";
+    const { program, stdout } = await configuredProgram(async () => Response.json({
+      answer: "APEX", references: [
+        { title: "A", id: 9, card_link: link },
+        { title: "B", doc_id: 10, card_link: link },
+        { title: "C", originalUrl: "https://example.org/t/99", card_link: external },
+        { title: "D", card_link: external },
+        { title: "E", topicId: 12, replyUrl: link + "#post_90" }
+      ]
+    }));
+    await program.parseAsync(["node", "apexcn", "ask", "APEX", "--lang", "zh-cn", "--json"]);
+    const { provenance } = JSON.parse(stdout.join(""));
+    expect(provenance.sources.map((source: { id?: number }) => source.id)).toEqual([9, 10, undefined, undefined, 12]);
+  });
+
   test("ask normalizes wrapped backend data responses", async () => {
     const { program, stdout } = await configuredProgram(async () =>
       Response.json({
