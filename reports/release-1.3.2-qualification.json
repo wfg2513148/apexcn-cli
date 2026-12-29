@@ -1,0 +1,76 @@
+{
+  "kind": "release-qualification-summary",
+  "version": "1.3.2",
+  "testedSourceCommit": "874de65fb60efea213c5f2840fd5fef1d81369d2",
+  "archiveSha256": "e284beae3af5f4f66dd75d34981ce5d1b0eb257f29170cc9bac3d587735e9727",
+  "qualifiedAt": "2026-12-29T19:40:34.397807+08:00",
+  "datasetVersion": "M130-QUALIFICATION-TASKS-1",
+  "scorerVersion": "ACN132-EVIDENCE-2",
+  "fixed": {
+    "assigned": 204,
+    "passed": 204,
+    "firstAttempt": {
+      "fail": 18,
+      "pass": 170,
+      "blocked": 16
+    }
+  },
+  "dynamic": {
+    "assigned": 8,
+    "passed": 8,
+    "firstAttempt": {
+      "blocked": 4,
+      "pass": 4
+    }
+  },
+  "exceptions": [],
+  "evidence": {
+    "recordedBeforeExecution": 212,
+    "inputsVerified": 61,
+    "scopeSha256": "4b7b97676cdb254b420a0fd3f14dfc506a93943e4c2f6746085904cb42ebde27",
+    "resultSha256": {
+      "first-attempts.jsonl": "8584c4c3943c9634b969498335a52d367877b91ba8194ab1a21c0012b6077cd7",
+      "followups.jsonl": "0b0671eed09f23cbe90b18cd7dbc4a502f9720235291ff2e20fbd6513203ff17",
+      "fixed.jsonl": "f0fb06c4abed2b633018f094c9ceffc6941d8b12bdaaf088398dedec8a1584db",
+      "dynamic.jsonl": "9cd69150ae3ce3fa5231fff0c3c1b9a602a92122257fed480bb7c8f08dd4b0f9"
+    },
+    "priorRoundsExcluded": true,
+    "recordedSteps": 349,
+    "nonemptyOutputFiles": 365,
+    "cleanupVerified": true
+  },
+  "resolvedFindings": [
+    {
+      "id": "CLI-20261229-MISSING-EDITION",
+      "title": "Preserve the documented missing-edition error",
+      "independentScenarios": [
+        "D04"
+      ]
+    },
+    {
+      "id": "SERVER-20261229-ASK-URL",
+      "title": "Remove duplicate ORDS prefix from signed ask links at their source",
+      "independentScenarios": [
+        "D07"
+      ]
+    },
+    {
+      "id": "CLI-20261229-DOCTOR-401",
+      "title": "Explain an authentication failure in doctor checks",
+      "independentScenarios": [
+        "M110-Q-172"
+      ]
+    }
+  ],
+  "platformValidation": {
+    "host": "macOS arm64",
+    "windows": "Post-release verification from published assets is recorded separately."
+  },
+  "independentVerdict": "pass-with-limitations",
+  "scopeNotes": [
+    "Final results include retries. Initial failures and incomplete evidence are reported separately.",
+    "The cleanup check includes separate removal of the dedicated test fixture after the permission denial was verified.",
+    "Languages were checked in API responses and Chrome. The ownership check covered actor and application, not language storage.",
+    "Pagination was checked against a bounded result set. This round does not assess live retrieval relevance or latency."
+  ]
+}
