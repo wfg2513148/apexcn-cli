@@ -1,0 +1,93 @@
+{
+  "kind": "release-verification",
+  "version": "1.3.2",
+  "verifiedAt": "2026-12-29T19:41:18.477863+08:00",
+  "publishedAt": "2026-12-29T11:41:04Z",
+  "releaseUrl": "https://github.com/wfg2513148/apexcn-cli/releases/tag/v1.3.2",
+  "stableLatest": true,
+  "tagCommit": "34663643389ee39de0b627a6972be8e9df8c549c",
+  "sourceCommit": "874de65fb60efea213c5f2840fd5fef1d81369d2",
+  "reproducedArchiveSha256": "e284beae3af5f4f66dd75d34981ce5d1b0eb257f29170cc9bac3d587735e9727",
+  "assets": [
+    {
+      "name": "apexcn-cli.spdx.json",
+      "sha256": "7c93ac4a8138ae53c31c36b4f9cd182f54299d60f4e9bc75c08b31da3e789687",
+      "bytes": 2854
+    },
+    {
+      "name": "apexcn-cli.spdx.json.sha256",
+      "sha256": "e5c5c3cd041df165f8e423cd09d4172cdc16009245012124d2ca4039739758c2",
+      "bytes": 87
+    },
+    {
+      "name": "apexcn-cli.tgz",
+      "sha256": "e284beae3af5f4f66dd75d34981ce5d1b0eb257f29170cc9bac3d587735e9727",
+      "bytes": 3999269
+    },
+    {
+      "name": "apexcn-cli.tgz.sha256",
+      "sha256": "041d27faffe597981e3212b3f433b83ca0dc03e224b68fb120b464d2d9487189",
+      "bytes": 81
+    },
+    {
+      "name": "checksums.txt",
+      "sha256": "d883756a4f7c1c1dffb304ff0db772c27b19d1ec80820e888e5dfcd1777c469f",
+      "bytes": 425
+    },
+    {
+      "name": "install-agent.ps1",
+      "sha256": "52568bcbc37f7a3f24159eacd8a1302653c5e32860aefbee38c15012d99a133a",
+      "bytes": 8335
+    },
+    {
+      "name": "install-agent.ps1.sha256",
+      "sha256": "9686ef41180f47a1ef3a14159e0bbba01fe484bb6701926e00907d43a4bb234f",
+      "bytes": 84
+    },
+    {
+      "name": "install-agent.sh",
+      "sha256": "b790c1cfa97bd59ca89137319af2afb2d8e9c955538efa1c962dd45f82770caa",
+      "bytes": 7144
+    },
+    {
+      "name": "install-agent.sh.sha256",
+      "sha256": "14e736df1eaea153defb59387860bb09fa79ee6a2dd267c04fb9c99b8edd1e2a",
+      "bytes": 83
+    },
+    {
+      "name": "release-provenance.json",
+      "sha256": "5817a33f79ab3f3d0facf62f3ddaa3a53c7ebfdd1b7366cc1514a4033d838fe3",
+      "bytes": 2001
+    },
+    {
+      "name": "release-provenance.json.sha256",
+      "sha256": "74dcdec854fbffae19923305e66f8f04d1ecc1c52e920238f7c017be76906cd7",
+      "bytes": 90
+    }
+  ],
+  "allDownloadedAssetsIdentical": true,
+  "windows": {
+    "workflow": "https://github.com/wfg2513148/apexcn-cli/actions/runs/52512946712",
+    "result": "success",
+    "jobs": [
+      {
+        "name": "Windows 2022 / Windows PowerShell 5.1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Windows 2022 / PowerShell 7",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "closedFindings": [
+    "CLI-20261229-MISSING-EDITION",
+    "SERVER-20261229-ASK-URL",
+    "CLI-20261229-DOCTOR-401"
+  ],
+  "deliveredEnhancements": [
+    "ER-20261105-admin-operations-v2",
+    "ER-20261218-stats-tag-lang",
+    "ER-20261229-community-links"
+  ]
+}
