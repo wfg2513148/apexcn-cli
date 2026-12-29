@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "product": "apexcn-cli",
-  "updatedAt": "2026-12-29T08:39:35+00:00",
+  "updatedAt": "2026-12-29T18:55:16+08:00",
   "activeOnly": true,
   "issues": [
     {
@@ -64,6 +64,38 @@
         "expectedUserOutcome": "Open the returned signed URL on the requested article edition without rebuilding it locally.",
         "responsibilityAssessment": "server",
         "artifactSha256": "872cf321a9cc2514fd62ae4f78a27989bd9fa0ed598e15ea53aba9a8494aff51"
+      }
+    },
+    {
+      "id": "CLI-20261229-DOCTOR-401",
+      "title": "Explain an authentication failure in doctor checks",
+      "description": "A generic HTTP 401 response supplies status and request ID but no actionable API token check in the doctor output.",
+      "milestoneId": "1.1",
+      "status": "in_progress",
+      "priority": "P2",
+      "owner": "cli",
+      "validatorRound": "ACN132-20261229-R4B-fault-check",
+      "source": {
+        "type": "independent-validator-thread",
+        "threadId": "01a2c16d-73c3-70d3-abd5-14d57fbd3268",
+        "assignmentRef": "ACN132-20261229-R4B-fault-check",
+        "report": "/Users/kwang/Documents/Codex/2026-10-04/apexcn-cli-test-r5/round-1.3.2-04-fault-check/report.json",
+        "findingRefs": [
+          "/Users/kwang/Documents/Codex/2026-10-04/apexcn-cli-test-r5/round-1.3.2-04-fault-check/scope-contract.json",
+          "/Users/kwang/Documents/Codex/2026-10-04/apexcn-cli-test-r5/round-1.3.2-04-fault-check/first-attempts.jsonl",
+          "/Users/kwang/Documents/Codex/2026-10-04/apexcn-cli-test-r5/round-1.3.2-04-fault-check/log/M110-Q-172/001/stdout.txt",
+          "/Users/kwang/Documents/Codex/2026-10-04/apexcn-cli-test-r5/round-1.3.2-04-fault-check/report.json"
+        ],
+        "scenarioOrExplorationRef": [
+          "M110-Q-172"
+        ],
+        "observedCliVersion": "1.3.2",
+        "persona": "novice",
+        "firstAttemptEvidencePreserved": true,
+        "actualOutputSummary": "HTTP 401 and local-401 were present in doctor checks without a token or active profile suggestion.",
+        "expectedUserOutcome": "Keep the original status, message and request ID. Explain which credential to check when the server returns 401.",
+        "responsibilityAssessment": "cli",
+        "artifactSha256": "d5c79d956763cae46b6fe205963c49e579365d72afdae4f0450f15406ec22289"
       }
     }
   ],

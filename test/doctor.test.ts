@@ -392,6 +392,30 @@ describe("doctor command", () => {
     expect(process.exitCode).toBe(1);
   });
 
+  test.each(["json", "text"])("explains a generic 401 without treating 403 as a token failure in %s", async (format) => {
+    const { program, stdout, fetch } = await configuredProgram(async (input) => {
+      const status = String(input).endsWith("/me") ? 401 : 403;
+      return Response.json({ error: { message: "Access denied", requestId: "req-" + status } }, { status });
+    });
+
+    await program.parseAsync(["node", "apexcn", "doctor", "--format", format]);
+
+    const printed = stdout.join("");
+    expect(process.exitCode).toBe(1);
+    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(printed).not.toContain("abcdefghijklmnopqrstuvwxyz");
+    expect(printed).toContain("req-401");
+    expect(printed).toContain("req-403");
+    expect(printed.match(/authentication failed/gi)).toHaveLength(1);
+    expect(printed).toMatch(/check .*API token/i);
+    if (format === "json") {
+      const checks = JSON.parse(printed).checks;
+      expect(checks[1]).toMatchObject({ ok: false, status: 401, message: "Access denied", requestId: "req-401" });
+      expect(checks[1].suggestions[0]).toMatch(/API token/);
+      expect(checks[2].suggestions).toBeUndefined();
+    }
+  });
+
   test("reports non-JSON API failures as failed checks", async () => {
     const responses = [
       new Response("<html>outage</html>", {

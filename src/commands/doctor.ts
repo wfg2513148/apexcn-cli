@@ -165,7 +165,10 @@ async function checkApi(
         status: error.status,
         requestId: error.requestId,
         retryAfterSeconds: error.retryAfterSeconds,
-        windowSeconds: error.windowSeconds
+        windowSeconds: error.windowSeconds,
+        suggestions: error.status === 401
+          ? ["Authentication failed. Check the API token for the active profile and verify its base URL with apexcn auth show --json."]
+          : undefined
       };
     }
     if (error instanceof NetworkError) {
