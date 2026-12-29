@@ -969,9 +969,7 @@ export function createAskCommand(options: ApiCommandOptions): Command {
             throw error;
           }
         }
-        const enriched = enrichAskReferences(data, apiQuestion);
-        const sources = isRecord(enriched) ? sourcesFromData(enriched) : [];
-        printData(options, withReadProvenance(enriched, "ask-response", sources, false, session.baseUrl), outputFormat(commandOptions), formatAskText);
+        printData(options, enrichAskReferences(data, apiQuestion, session.baseUrl), outputFormat(commandOptions), formatAskText);
       });
     });
 }
@@ -2080,11 +2078,13 @@ function sourcesFromData(data: Record<string, unknown>): Array<Record<string, un
   return [];
 }
 
-function enrichAskReferences(data: unknown, question?: string): unknown {
+function enrichAskReferences(data: unknown, question: string, baseUrl: string): unknown {
   if (!isRecord(data)) {
     return data;
   }
   const output = normalizeAskResponse(data);
+  // Relative links can identify a topic, but cannot be presented as absolute citations.
+  const rawSources = sourcesFromData(output);
   for (const key of ["sources", "citations", "references", "items"]) {
     const value = output[key];
     if (Array.isArray(value)) {
@@ -2096,7 +2096,9 @@ function enrichAskReferences(data: unknown, question?: string): unknown {
     forbidBareEvidenceIdLabels: true,
     refuseUnsupportedClaims: true
   };
-  return withAskFallback(output, question);
+  return withReadProvenance(withAskFallback(output, question), "ask-response", sourcesFromData(output), false, {
+    baseUrl, rawSources
+  });
 }
 
 function normalizeAskResponse(data: Record<string, unknown>): Record<string, unknown> {
@@ -2390,14 +2392,14 @@ function withReadProvenance(
   kind: string,
   sourceRecords: Array<Record<string, unknown>> = [],
   preserveNumbers = false,
-  baseUrl?: string
+  ask?: { baseUrl: string; rawSources: Array<Record<string, unknown>> }
 ): unknown {
   if (!isRecord(data)) {
     return data;
   }
   const requestIds = readRequestIds(data);
   const sources = sourceRecords
-    .map((source) => readSourceSummary(source, preserveNumbers, baseUrl))
+    .map((source, index) => readSourceSummary(source, preserveNumbers, ask?.rawSources[index], ask?.baseUrl))
     .filter((source) => Object.keys(source).length > 0);
   return {
     ...data,
@@ -2435,10 +2437,15 @@ function readRequestIds(value: unknown): string[] {
   return [...requestIds];
 }
 
-function readSourceSummary(source: Record<string, unknown>, preserveNumbers: boolean, baseUrl?: string): Record<string, unknown> {
+function readSourceSummary(
+  source: Record<string, unknown>,
+  preserveNumbers: boolean,
+  original = source,
+  baseUrl?: string
+): Record<string, unknown> {
   const url = source.canonicalUrl ?? source.threadUrl ?? source.url;
   return compactBody({
-    id: source.id ?? source.topicId ?? source.threadId ?? topicIdFromAskReference(source, preserveNumbers, baseUrl),
+    id: source.id ?? source.topicId ?? source.threadId ?? topicIdFromAskReference(original, preserveNumbers, baseUrl),
     evidenceId: source.evidenceId,
     title: source.title ?? source.topicTitle ?? source.card_title,
     communityUrl: source.communityUrl,

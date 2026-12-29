@@ -70,12 +70,13 @@ export function errorBodyFrom(error: unknown, token?: string): ApexcnErrorBody {
 
 export function stableErrorCode(error: HttpError | NetworkError | TimeoutError): string {
   if (error instanceof HttpError) {
-    // Preserve the language-specific cursor rejection introduced by the API.
-    // Other HTTP failures retain their existing compatibility codes.
-    if (error.status === 400 && typeof error.body === "object" && error.body !== null
+    // Only documented language rejections override generic HTTP codes.
+    if (typeof error.body === "object" && error.body !== null
       && "error" in error.body && typeof error.body.error === "object" && error.body.error !== null
-      && "code" in error.body.error && error.body.error.code === "INVALID_CURSOR_LANGUAGE") {
-      return "INVALID_CURSOR_LANGUAGE";
+      && "code" in error.body.error) {
+      const code = error.body.error.code;
+      if (error.status === 400 && code === "INVALID_CURSOR_LANGUAGE") return code;
+      if (error.status === 404 && code === "CONTENT_LANGUAGE_UNAVAILABLE") return code;
     }
     return httpCode(error.status);
   }
@@ -110,6 +111,16 @@ export function remediationForHttpError(error: HttpError, token?: string): Error
     };
   }
   if (error.status === 404) {
+    if (stableErrorCode(error) === "CONTENT_LANGUAGE_UNAVAILABLE") {
+      return {
+        code: "CONTENT_LANGUAGE_UNAVAILABLE",
+        message: "The requested language edition of this article is unavailable.",
+        actions: [
+          "If you want another edition, explicitly select it with `--lang zh-cn` or `--lang en`.",
+          "Keep the current language when searching for alternative articles in the requested edition."
+        ]
+      };
+    }
     return {
       code: "RESOURCE_NOT_FOUND",
       message: "The requested resource or endpoint was not found.",

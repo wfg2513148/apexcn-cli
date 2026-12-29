@@ -1,9 +1,41 @@
 {
   "schemaVersion": 1,
   "product": "apexcn-cli",
-  "updatedAt": "2026-12-29T08:16:03+00:00",
+  "updatedAt": "2026-12-29T08:32:45+00:00",
   "activeOnly": true,
-  "issues": [],
+  "issues": [
+    {
+      "id": "CLI-20261229-MISSING-EDITION",
+      "title": "Preserve the documented missing-edition error",
+      "description": "The requested language edition of a valid topic is missing. The CLI recommends checking the topic ID instead of asking the user to select another language.",
+      "milestoneId": "1.1",
+      "status": "in_progress",
+      "priority": "P2",
+      "owner": "cli",
+      "validatorRound": "ACN132-20261229-R2",
+      "source": {
+        "type": "independent-validator-thread",
+        "threadId": "01a2c0e5-6aa4-77c0-824a-5aad2ff1acc1",
+        "assignmentRef": "ACN132-20261229-R2",
+        "report": "/Users/kwang/Documents/Codex/2026-10-04/apexcn-cli-test-r5/round-1.3.2-02/evidence/round-1.3.2-02/redacted/D04-dev-topic-en.stderr",
+        "findingRefs": [
+          "round-1.3.2-02/scope-contract.json",
+          "/Users/kwang/Documents/Codex/2026-10-04/apexcn-cli-test-r5/round-1.3.2-02/evidence/round-1.3.2-02/redacted/D04-dev-topic-en.stderr",
+          "/Users/kwang/Documents/Codex/2026-10-04/apexcn-cli-test-r5/round-1.3.2-02/evidence/round-1.3.2-02/redacted/D04-dev-topic-zh-summary.json"
+        ],
+        "scenarioOrExplorationRef": [
+          "D04"
+        ],
+        "observedCliVersion": "1.3.2",
+        "persona": "novice",
+        "firstAttemptEvidencePreserved": true,
+        "actualOutputSummary": "The English topic request returned HTTP 404 NOT_FOUND and RESOURCE_NOT_FOUND although the message described a missing edition. The same topic was readable in Chinese.",
+        "expectedUserOutcome": "Keep HTTP 404 CONTENT_LANGUAGE_UNAVAILABLE and the request ID, suggest explicit language selection, and do not retry in another language.",
+        "responsibilityAssessment": "cli",
+        "artifactSha256": "872cf321a9cc2514fd62ae4f78a27989bd9fa0ed598e15ea53aba9a8494aff51"
+      }
+    }
+  ],
   "enhancementRequests": [
     {
       "id": "ER-20261105-admin-operations-v2",

@@ -152,3 +152,42 @@ test.each([
     code: expectedCode, status: 400, requestId: "req_cursor_language"
   });
 });
+
+test.each([
+  ["en", 404, "CONTENT_LANGUAGE_UNAVAILABLE", "CONTENT_LANGUAGE_UNAVAILABLE", "CONTENT_LANGUAGE_UNAVAILABLE"],
+  ["zh-cn", 404, "CONTENT_LANGUAGE_UNAVAILABLE", "CONTENT_LANGUAGE_UNAVAILABLE", "CONTENT_LANGUAGE_UNAVAILABLE"],
+  ["en", 404, "NOT_FOUND", "NOT_FOUND", "RESOURCE_NOT_FOUND"],
+  ["zh-cn", 404, "UNKNOWN_TOPIC", "NOT_FOUND", "RESOURCE_NOT_FOUND"],
+  ["en", 400, "CONTENT_LANGUAGE_UNAVAILABLE", "HTTP_400", undefined]
+])("topic view --lang %s distinguishes HTTP %i %s without retrying another edition", async (lang, status, code, expected, remediation) => {
+  const { program, errors } = await fixture();
+  const requests = mockEditionFailure(code, status);
+  await program.parseAsync(["topic", "view", "42", "--lang", lang, "--json"], { from: "user" });
+  expect(process.exitCode).toBe(1);
+  const { error } = JSON.parse(errors.join(""));
+  expect(error).toMatchObject({ code: expected, status, requestId: "req_edition" });
+  expect(error.remediation?.code).toBe(remediation);
+  if (expected === "CONTENT_LANGUAGE_UNAVAILABLE") expect(error.remediation.actions.join(" ")).toContain("--lang");
+  expect(requests).toEqual([lang]);
+});
+
+test("topic view explains a missing default edition in plain text", async () => {
+  const { program, errors } = await fixture();
+  const requests = mockEditionFailure("CONTENT_LANGUAGE_UNAVAILABLE", 404);
+  await program.parseAsync(["topic", "view", "42"], { from: "user" });
+  expect(errors.join("")).toContain("暂无中文版本");
+  expect(errors.join("")).toContain("--lang");
+  expect(errors.join("")).not.toContain("doctor");
+  expect(requests).toEqual([null]);
+});
+
+function mockEditionFailure(code: string, status: number) {
+  const requests: Array<string | null> = [];
+  vi.stubGlobal("fetch", vi.fn(async (input: string | URL | Request) => {
+    const url = new URL(String(input));
+    if (url.pathname.endsWith("/me")) return Response.json({ user: { id: 1 }, requestId: "req_me" });
+    requests.push(url.searchParams.get("lang"));
+    return Response.json({ error: { code, message: "暂无中文版本", requestId: "req_edition" } }, { status });
+  }));
+  return requests;
+}

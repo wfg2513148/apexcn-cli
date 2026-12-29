@@ -2992,6 +2992,18 @@ describe("content commands", () => {
     expect(output.provenance.sources[0].id).toBe(id);
   });
 
+  test.each(["url", "threadUrl", "replyUrl", "card_link"])("ask reads a relative %s without manufacturing an absolute citation", async (key) => {
+    const relative = "/ords/r/api/apexcn-forums/topic?p14_thread_id=23771&cs=sample&lang=en#post_42";
+    const { program, stdout } = await configuredProgram(async () => Response.json({
+      data: { answer: "APEX", references: [{ title: "APEX", [key]: relative }] }
+    }));
+    await program.parseAsync(["node", "apexcn", "ask", "APEX", "--json"]);
+    const output = JSON.parse(stdout.join(""));
+    expect(output.provenance.sources[0].id).toBe(23771);
+    expect(output.provenance.sources[0]).not.toHaveProperty("communityUrl");
+    expect(stdout.join("")).not.toContain("https://oracleapex.cn/ords/r/");
+  });
+
   test("ask takes server IDs before URL hints and ignores external source URLs", async () => {
     const link = "https://oracleapex.cn/ords/r/api/apexcn-forums/topic?p14_thread_id=42&cs=signed";
     const external = "https://example.org/ords/r/api/apexcn-forums/topic?p14_thread_id=88";
